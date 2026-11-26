@@ -143,19 +143,17 @@ public class DiplotypeMatcher {
 
     String seq = m_dataset.getPermutations().iterator().next();
     List<DiplotypeMatch> matches = new ArrayList<>();
-    if (haplotypeMatches.size() == 1) {
-      // matched a single haplotype: need to return that as either homozygous diplotype or haploid
-      BaseMatch hm1 = haplotypeMatches.first();
-      BaseMatch hm2 = null;
-      String[] sequencePair;
-      if (m_dataset.isHaploid()) {
-        sequencePair = new String[] {seq};
-      } else {
-        hm2 = hm1;
-        sequencePair = new String[] {seq, seq};
+    if (m_dataset.isHaploid()) {
+      for (BaseMatch hm : haplotypeMatches) {
+        DiplotypeMatch dm = new DiplotypeMatch(hm, null, m_dataset);
+        dm.addSequencePair(new String[] {seq});
+        matches.add(dm);
       }
-      DiplotypeMatch dm = new DiplotypeMatch(hm1, hm2, m_dataset);
-      dm.addSequencePair(sequencePair);
+    } else if (haplotypeMatches.size() == 1) {
+      // matched a single haplotype: need to return that as homozygous diplotype
+      BaseMatch hm1 = haplotypeMatches.first();
+      DiplotypeMatch dm = new DiplotypeMatch(hm1, hm1, m_dataset);
+      dm.addSequencePair(new String[] {seq, seq});
       matches.add(dm);
     } else {
       // return all possible pairings of matched haplotypes

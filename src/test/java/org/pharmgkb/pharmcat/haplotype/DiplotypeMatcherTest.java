@@ -238,4 +238,16 @@ class DiplotypeMatcherTest {
     assertEquals(hap1, it.next().getHaplotype());
     assertEquals(hap2, it.next().getHaplotype());
   }
+
+  @Test
+  void testHaploidMultipleMatches() {
+    // Haploid sample with position 1 = G and positions 2 & 3 missing: matches both *4a and *4b.
+    SortedSet<SampleAllele> alleles = new TreeSet<>(List.of(
+        new SampleAllele("chr1", 1, "G", null, false, Lists.newArrayList("A", "G"), "1")
+    ));
+
+    SortedSet<DiplotypeMatch> pairMatches = computeHaplotypes(alleles);
+    List<String> expectedMatches = Lists.newArrayList("*4a", "*4b");
+    assertDiplotypePairs(expectedMatches, pairMatches);
+  }
 }
